@@ -1,0 +1,30 @@
+{
+  "name": "rapidgator-downloader",
+  "version": "1.0.0",
+  "description": "Node.js examples for premium link resolution and downloads (Rapidgator, Keep2share, NitroFlare, and more) via the Storage Portal HTTP API.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "account": "node examples/account.mjs",
+    "hosts": "node examples/hosts.mjs",
+    "unrestrict": "node examples/unrestrict-and-download.mjs"
+  },
+  "keywords": [
+    "rapidgator",
+    "downloader",
+    "premium",
+    "debrid",
+    "keep2share",
+    "nitroflare",
+    "turbobit",
+    "filehost",
+    "storage-portal"
+  ],
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}
