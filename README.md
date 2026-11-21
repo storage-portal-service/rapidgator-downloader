@@ -1,43 +1,39 @@
 # Rapidgator downloader (API examples)
 
-Small **Node.js** scripts that show how to resolve **premium** file-host links and obtain a direct download URL using the **Storage Portal** HTTP JSON API. The same flow works for **Rapidgator** and many other hosts (Keep2share, NitroFlare, Turbobit, Fileboom, UploadGig, Tezfiles, and others supported by the service).
-
-Official API reference: [Download client API](https://www.storage-portal.com/docs/download-client-api)
-
-## Prerequisites
-
-- Node.js 18+
-- An API key from your account (**Profile → API access** on [storage-portal.com](https://www.storage-portal.com))
+Node.js examples for resolving Rapidgator and other supported file-host links through the Storage Portal Download Client API. The transfer commands print a direct HTTPS link once the file is ready.
 
 ## Setup
 
+You need Node.js 18+, a Storage Portal account, and personal API access. By default Storage Portal permits JDownloader only. Open a support ticket to request personal access for these scripts, and create an API key under **Profile → API access**. [Official Download Client API documentation](https://www.storage-portal.com/docs/download-client-api)
+
 ```bash
 cp .env.example .env
-# Edit .env and set STORAGE_PORTAL_API_KEY
-npm install
+npm ci
 ```
 
-## Examples
+Set `STORAGE_PORTAL_API_KEY` in `.env` or your environment. Set `STORAGE_PORTAL_BASE_URL` if you use a different portal origin. Requests use `Authorization: Bearer <api_key>` and JSON under `/api/external/v1`.
 
-| Script | What it does |
-|--------|----------------|
-| `npm run account` | Traffic / quota (`GET /account`) |
-| `npm run hosts` | Supported hosts, grouped by platform (`GET /hosts/grouped`) |
-| `npm run unrestrict -- 'https://…'` | Submit a URL, poll until ready, print direct link |
+## Commands
 
-Example:
+| Command | API call | Result |
+| --- | --- | --- |
+| `npm run account` | `GET /account` | Account type and traffic quota in bytes |
+| `npm run hosts` | `GET /hosts/grouped` | Supported platforms, alternate domains, download limits and traffic |
+| `npm run hosts -- --flat` | `GET /hosts` | One entry per hostname |
+| `npm run unrestrict -- '<file-url>'` | `POST /unrestrict`, then `GET /link/{linkId}` as needed | Submit a file and print its direct link when ready |
+| `npm run link -- '<linkId>'` | `GET /link/{linkId}` | Continue waiting for an existing transfer |
 
 ```bash
 npm run unrestrict -- 'https://rapidgator.net/file/xxxxx/your-file.mkv'
 ```
 
-## API basics
+When you know the file password, you can supply it through `STORAGE_PORTAL_FILE_PASSWORD`. In a terminal, the CLI prompts without echoing input if the API reports a missing or incorrect file password (109 or 110). For unattended use, inject the password through the environment. The client sends it in the JSON body.
 
-- **Base URL:** your portal host (default in `.env.example` is `https://www.storage-portal.com`)
-- **Prefix:** `/api/external/v1`
-- **Auth:** `Authorization: Bearer <api_key>` or `X-Api-Key: <api_key>`
+The client retries submission for account quota, rate and concurrency limits, maintenance, and a temporary shortage in the server traffic pool (52, 54, 55, 56, 105, 107). It honors `retry_in_seconds` and caps resubmissions at three, including password corrections. Transport timeouts and invalid responses stop the command because the server may already have accepted the submission.
 
-After `POST /unrestrict`, if `download_ready` is `false`, poll `GET /link/{linkId}` every `poll_after_seconds` until `download_ready` is `true`, then download from `link`. See the [docs](https://www.storage-portal.com/docs/download-client-api) for error codes and host limits.
+A new link can consume account traffic. Once a submission returns a `linkId`, keep it from stderr and use `npm run link` to continue after an interruption. Polling follows `poll_after_seconds`, stops if the remote transfer fails, and pauses after 600 polls per invocation. Once the command prints the direct HTTPS URL, use it in your downloader and respect the returned `maxchunks` and `resumable` settings.
+
+The account and host commands make a single request. For a long-running integration, refresh account and host data using the account response's `login_check_interval` in milliseconds.
 
 ## License
 

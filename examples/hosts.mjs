@@ -1,16 +1,11 @@
-/**
- * List supported hosts (Rapidgator, Keep2share, NitroFlare, Turbobit, etc.)
- * with per-host limits and traffic hints.
- * API: GET /api/external/v1/hosts/grouped
- */
-import { apiUrl, getApiKey } from "./lib/config.mjs";
+import { createClient, run } from "./lib/api.mjs";
 
-const res = await fetch(apiUrl("/hosts/grouped"), {
-  headers: {
-    Authorization: `Bearer ${getApiKey()}`,
-  },
+await run(async () => {
+  const [mode, ...extra] = process.argv.slice(2);
+  if ((mode !== undefined && mode !== "--flat") || extra.length) {
+    throw new Error("Usage: npm run hosts [-- --flat]");
+  }
+  const request = createClient();
+  const path = mode === "--flat" ? "/hosts" : "/hosts/grouped";
+  console.log(JSON.stringify(await request(path), null, 2));
 });
-
-const body = await res.json();
-console.log(JSON.stringify(body, null, 2));
-process.exit(res.ok ? 0 : 1);

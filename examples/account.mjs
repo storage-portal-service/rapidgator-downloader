@@ -1,15 +1,6 @@
-/**
- * Fetch account / traffic (premium quota, remaining bytes).
- * API: GET /api/external/v1/account
- */
-import { apiUrl, getApiKey } from "./lib/config.mjs";
+import { createClient, run } from "./lib/api.mjs";
 
-const res = await fetch(apiUrl("/account"), {
-  headers: {
-    Authorization: `Bearer ${getApiKey()}`,
-  },
+await run(async () => {
+  const request = createClient();
+  console.log(JSON.stringify(await request("/account"), null, 2));
 });
-
-const body = await res.json();
-console.log(JSON.stringify(body, null, 2));
-process.exit(res.ok ? 0 : 1);

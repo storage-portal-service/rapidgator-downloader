@@ -9,7 +9,8 @@
   "scripts": {
     "account": "node examples/account.mjs",
     "hosts": "node examples/hosts.mjs",
-    "unrestrict": "node examples/unrestrict-and-download.mjs"
+    "unrestrict": "node examples/unrestrict-and-download.mjs",
+    "link": "node examples/link.mjs"
   },
   "keywords": [
     "rapidgator",
